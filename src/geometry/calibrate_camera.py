@@ -44,9 +44,10 @@ def main():
     object_template[:, :2] = np.mgrid[
         0:CHECKERBOARD[0],
         0:CHECKERBOARD[1]
-    ].T.reshape(-1, 2)
+    ].T.reshape(-1, 2)  #this creates a template for the inner corners to map to
 
-    object_template *= SQUARE_SIZE
+    object_template *= SQUARE_SIZE #scalar multiplication - make the square coordinates into realworld dimension
+    #ie from here the inner corners that are detected is turned into mm that we just measured
 
     object_points = []
     image_points = []
@@ -100,7 +101,7 @@ def main():
                 0.001
             )
 
-            refined_corners = cv2.cornerSubPix(
+            refined_corners = cv2.cornerSubPix(  #make the corners in subpixel precision
                 gray,
                 corners,
                 (11, 11),
@@ -108,12 +109,14 @@ def main():
                 criteria
             )
 
-            object_points.append(object_template.copy())
+            #saving the world coordinates for all image pairs
+            object_points.append(object_template.copy())  
             image_points.append(refined_corners)
 
             # Save visualization
             visualization = image.copy()
 
+            #we have the pixel coordinates of where the corners so we create the image with that for manual checking and maing sure everything works right
             cv2.drawChessboardCorners(
                 visualization,
                 CHECKERBOARD,
@@ -179,6 +182,8 @@ def main():
 
     errors = []
 
+    # we calculate the K calibration matrix now we are predicting the pixel coordinates with the object 3d coordinates we knew already and calculating the error
+
     for i in range(len(object_points)):
         projected_points, _ = cv2.projectPoints(
             object_points[i],
@@ -212,6 +217,7 @@ def main():
     # 5. SAVE CALIBRATION PARAMETERS
     # ----------------------------------
 
+    # we dont calibrate everytime we run the pipeline we calibrate once and reuse it later
     np.savez(
         OUTPUT_DIR / "camera_calibration.npz",
         K=K,

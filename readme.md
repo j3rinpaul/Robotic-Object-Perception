@@ -521,7 +521,7 @@ Areas of interest:
 - 3D Computer Vision
 - Camera and Sensor Systems
 
-[GitHub](https://github.com/YOUR_USERNAME)
+[GitHub](https://github.com/j3rinpaul)
 
 ---
 

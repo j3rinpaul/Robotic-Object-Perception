@@ -135,20 +135,20 @@ Establish the relationship between 3D world coordinates and 2D image coordinates
 
 Camera intrinsic matrix:
 
-\[
+$$
 K =
 \begin{bmatrix}
-f_x & 0 & c_x\\
-0 & f_y & c_y\\
+f_x & 0 & c_x \\
+0 & f_y & c_y \\
 0 & 0 & 1
 \end{bmatrix}
-\]
+$$
 
 Camera projection:
 
-\[
-p \sim K[R|t]P
-\]
+$$
+p \sim K\,[R \mid t]\,P
+$$
 
 **Technologies:** OpenCV, NumPy, Python.
 
@@ -170,15 +170,15 @@ Explore how multiple camera observations can be used to establish geometric rela
 
 Fundamental Matrix constraint:
 
-\[
-p_2^T Fp_1=0
-\]
+$$
+p_2^{\top} F\, p_1 = 0
+$$
 
 Essential Matrix:
 
-\[
-E=K_2^TFK_1
-\]
+$$
+E = K_2^{\top} F K_1
+$$
 
 This module establishes the geometric foundations required for multi-view reconstruction.
 
@@ -211,8 +211,8 @@ Explore object pose estimation for robotics and spatial perception.
 
 The pose consists of:
 
-- 3D translation: \(t=(t_x,t_y,t_z)\)
-- 3D rotation: \(R\in SO(3)\)
+- 3D translation: $t = (t_x, t_y, t_z)$
+- 3D rotation: $R \in SO(3)$
 
 **Planned capabilities:**
 - Object coordinate systems.

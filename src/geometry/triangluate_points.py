@@ -2,6 +2,7 @@
 import cv2
 import numpy as np
 from pathlib import Path
+import open3d as o3d
 
 # =================================
 # 1. PATHS
@@ -9,8 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-IMAGE1 = ROOT / "datasets/feature_matching/20261209_103402.jpg"
-IMAGE2 = ROOT / "datasets/feature_matching/20261209_103410.jpg"
+IMAGE1 = ROOT / "datasets/feature_matching/20261205_091726.jpg"
+IMAGE2 = ROOT / "datasets/feature_matching/20261205_091730.jpg"
 
 CALIBRATION = (
     ROOT / "outputs/day16/camera_calibration.npz"
@@ -75,6 +76,22 @@ points2 = np.float32([
 print("Feature matches:", len(good_matches))
 
 
+# adding color to the pointcloud and saving together
+raw_points1 = points1.copy()
+
+colors = []
+
+for x, y in raw_points1:
+    px = int(round(x))
+    py = int(round(y))
+
+    b, g, r = img1[py, px]
+
+    colors.append([r, g, b])
+
+colors = np.asarray(colors, dtype=np.uint8)
+
+
 # =================================
 # 4. UNDISTORT IMAGE POINTS
 # =================================
@@ -133,6 +150,12 @@ P1 = K @ np.hstack((
     np.zeros((3, 1))
 ))
 
+# print(np.hstack((
+#     np.eye(3),
+#     np.zeros((3, 1))
+# )))
+# print(K)
+
 P2 = K @ np.hstack((R, t))
 
 
@@ -182,6 +205,43 @@ points3D = points3D[valid_depth]
 
 print("Valid 3D points:", len(points3D))
 
+#reprojection error
+
+def project_points(points_3d, P):
+    points_h = np.hstack([
+        points_3d,
+        np.ones((len(points_3d), 1))
+    ])
+    print(points_h)
+
+    projected = (P @ points_h.T).T
+
+    return (
+        projected[:, :2] /
+        projected[:, 2:3]
+    )
+
+
+print(points3D)
+print(P1)
+
+
+projected1 = project_points(points3D, P1)
+projected2 = project_points(points3D, P2)
+
+error1 = np.linalg.norm(
+    points1 - projected1, axis=1
+)
+
+error2 = np.linalg.norm(
+    points2 - projected2, axis=1
+)
+
+mean_error = np.mean(
+    (error1 + error2) / 2
+)
+
+print("Mean reprojection error:", mean_error)
 
 # =================================
 # 9. SAVE POINT CLOUD
@@ -190,6 +250,21 @@ print("Valid 3D points:", len(points3D))
 np.save(
     OUTPUT / "points3D.npy",
     points3D
+)
+
+pcd = o3d.geometry.PointCloud()
+
+pcd.points = o3d.utility.Vector3dVector(
+    points3D
+)
+
+pcd.colors = o3d.utility.Vector3dVector(
+    colors.astype(np.float64) / 255.0
+)
+
+o3d.io.write_point_cloud(
+    "outputs/day21/colored_cloud.ply",
+    pcd
 )
 
 with open(OUTPUT / "points3D.ply", "w") as f:
